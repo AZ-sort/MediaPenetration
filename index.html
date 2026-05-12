@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Penetration — AZ-Sort</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,300;1,9..144,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:      #faf7f2;
+    --cream2:     #f2ece2;
+    --white:      #ffffff;
+    --black:      #1a1714;
+    --text:       #2a2420;
+    --muted:      #7a6f68;
+    --muted2:     #b0a49c;
+    --terra:      #c45c3a;
+    --terra-soft: #faf0ec;
+    --terra-mid:  #d97050;
+    --terra-dark: #a84830;
+    --border:     #e4ddd4;
+    --border2:    #cec5ba;
+    --green:      #1f6b40;
+    --red:        #a83030;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    background-image: radial-gradient(circle, #c8c4bc 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-attachment: fixed;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: transparent;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  nav.scrolled {
+    background: var(--black);
+    box-shadow: 0 1px 0 rgba(196,92,58,0.5);
+  }
+
+  .nav-inner {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wordmark {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .wordmark em { font-style: italic; color: var(--terra-mid); font-weight: 300; }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  .nav-back {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .nav-back:hover { color: var(--terra-mid); }
+
+  .nav-tag {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  /* HERO STRIP */
+  .hero-strip {
+    background: var(--black);
+    padding: 80px 24px 56px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px solid var(--terra);
+  }
+
+  .hero-strip-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-strip-glow {
+    position: absolute;
+    bottom: -120px; right: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(196,92,58,0.2) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--terra-mid);
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.05s both;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: var(--terra-mid);
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 10px;
+    animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both;
+  }
+
+  h1 em { font-style: italic; color: var(--terra-mid); font-weight: 300; }
+
+  .hero-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 300;
+    line-height: 1.65;
+    animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.35s both;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--terra);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 6px 24px rgba(0,0,0,0.07);
+  }
+
+  /* SECTION */
+  .section { padding: 20px 20px 0; }
+  .section:last-of-type { padding-bottom: 20px; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted2);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 20px 0; }
+
+  /* STUDY INPUT */
+  .study-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus { border-color: var(--terra); }
+  input[type="text"]::placeholder { color: var(--muted2); }
+
+  /* DROP ZONE */
+  .drop-zone {
+    border: 1.5px dashed var(--border2);
+    border-radius: 8px;
+    padding: 40px 20px;
+    background: var(--cream);
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    background: var(--terra-soft);
+    border-color: var(--terra);
+  }
+
+  .drop-icon {
+    width: 38px; height: 38px;
+    margin: 0 auto 12px;
+    border: 1px solid var(--border2);
+    border-radius: 50%;
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: var(--muted);
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .drop-zone:hover .drop-icon,
+  .drop-zone.drag-over .drop-icon { border-color: var(--terra); color: var(--terra); }
+
+  .drop-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .drop-hint  { font-size: 11px; color: var(--muted2); font-family: 'DM Mono', monospace; }
+  input[type="file"] { display: none; }
+
+  /* FILE LIST */
+  .file-list { display: none; flex-direction: column; gap: 5px; margin-top: 10px; }
+  .file-list.visible { display: flex; }
+
+  .file-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 6px 11px;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 5px; font-size: 11px;
+    font-family: 'DM Mono', monospace; color: var(--text);
+    animation: chipIn 0.2s ease both;
+  }
+
+  @keyframes chipIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .file-chip-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-chip-remove {
+    color: var(--muted2); cursor: pointer; font-size: 15px; line-height: 1;
+    background: none; border: none; padding: 0; transition: color 0.12s;
+  }
+  .file-chip-remove:hover { color: var(--red); }
+
+  /* SHEET PREVIEW */
+  .sheets-detected { display: none; margin-top: 10px; }
+  .sheets-detected.visible { display: block; }
+
+  .sheets-list {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
+  }
+
+  .sheet-pill {
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    padding: 3px 9px;
+    background: var(--terra-soft);
+    border: 1px solid rgba(196,92,58,0.2);
+    border-radius: 20px;
+    color: var(--terra);
+  }
+
+  /* BUTTONS */
+  .btn-run {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 22px;
+    background: var(--terra); color: var(--white);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    border: none; border-radius: 6px; cursor: pointer;
+    transition: opacity 0.12s, transform 0.1s;
+    width: 100%; justify-content: center;
+    margin-top: 4px;
+  }
+
+  .btn-run:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-run:active { transform: none; }
+  .btn-run:disabled { background: var(--border); color: var(--muted2); cursor: not-allowed; transform: none; opacity: 1; }
+
+  .btn-dl {
+    display: none; align-items: center; gap: 6px;
+    padding: 10px 22px;
+    background: var(--black); color: var(--white);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    border: none; border-radius: 6px; cursor: pointer; text-decoration: none;
+    transition: opacity 0.12s, transform 0.1s;
+    width: 100%; justify-content: center;
+  }
+
+  .btn-dl.visible { display: inline-flex; }
+  .btn-dl:hover { opacity: 0.82; transform: translateY(-1px); }
+
+  /* PROGRESS */
+  .prog-wrap { display: none; padding: 0; }
+  .prog-wrap.visible { display: block; }
+  .prog-track { height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+  .prog-fill  { height: 100%; background: var(--terra); width: 0%; transition: width 0.25s ease; }
+  .prog-label { font-size: 10px; color: var(--muted2); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+  /* STATUS */
+  .status-wrap { display: none; }
+  .status-wrap.visible { display: block; }
+  .status-msg {
+    font-size: 12px; color: var(--muted);
+    padding: 9px 12px; background: var(--cream);
+    border-left: 2px solid var(--border2); border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+  .status-msg.ok  { border-left-color: var(--green); color: var(--green); }
+  .status-msg.err { border-left-color: var(--red);   color: var(--red); }
+
+  /* STATS */
+  .out-stats { display: none; border-top: 1px solid var(--border); }
+  .out-stats.visible { display: flex; }
+  .stat { flex: 1; padding: 14px 18px; border-right: 1px solid var(--border); }
+  .stat:last-child { border-right: none; }
+  .stat-n { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--terra); line-height: 1; margin-bottom: 2px; }
+  .stat-l { font-size: 10px; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 2px solid var(--terra);
+    padding: 28px 32px;
+    margin-top: 60px;
+  }
+
+  .footer-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-wordmark {
+    font-family: 'Fraunces', serif;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.02em;
+    color: rgba(255,255,255,0.35);
+    text-decoration: none;
+  }
+
+  .footer-wordmark em { font-style: italic; font-weight: 300; color: var(--terra-mid); }
+  .footer-note { font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.18); }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 16px; }
+    .hero-strip { padding: 72px 20px 48px; }
+    main { padding: 32px 16px 60px; }
+    footer { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="mainNav">
+  <div class="nav-inner">
+    <a class="wordmark" href="https://az-sort.github.io/HomePage/">az<em>-</em>sort</a>
+    <div class="nav-right">
+      <a class="nav-back" href="https://az-sort.github.io/HomePage/">← All tools</a>
+      <span class="nav-tag">CMV utility</span>
+    </div>
+  </div>
+</nav>
+
+<div class="hero-strip" id="heroStrip">
+  <div class="hero-strip-glow" id="heroGlow"></div>
+  <div class="hero-strip-inner">
+    <div class="eyebrow">CMV utility</div>
+    <h1>Media <em>Penetration.</em></h1>
+    <p class="hero-desc">Upload your CMV multi-sheet export. Get a single clean flat table — all areas and audiences combined, ready for reporting.</p>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+
+    <!-- STUDY NAME -->
+    <div class="section">
+      <span class="section-label">Study label</span>
+      <div class="study-row">
+        <input type="text" id="studyInput" placeholder="e.g. W1 2026" maxlength="20">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FILE UPLOAD -->
+    <div class="section" style="padding-bottom: 20px;">
+      <span class="section-label">CMV export file</span>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+        <div class="drop-icon">↑</div>
+        <div class="drop-title">Drop your CMV export here</div>
+        <div class="drop-hint">.xlsx or .xls — click to browse</div>
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="sheets-detected" id="sheetsDetected">
+        <span class="section-label" style="margin-top: 12px;">Sheets detected</span>
+        <div class="sheets-list" id="sheetsList"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ACTIONS -->
+    <div class="section" style="padding-bottom: 20px;">
+      <div class="prog-wrap" id="progWrap" style="margin-bottom: 12px;">
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+        <div class="prog-label" id="progLabel">Processing...</div>
+      </div>
+
+      <div class="status-wrap" id="statusWrap" style="margin-bottom: 12px;">
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+
+      <button class="btn-run" id="runBtn" disabled>Generate flat table →</button>
+      <div style="margin-top: 8px;">
+        <a class="btn-dl" id="downloadBtn">↓ Download</a>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="out-stats" id="outStats">
+      <div class="stat"><div class="stat-n" id="statRows">0</div><div class="stat-l">Rows</div></div>
+      <div class="stat"><div class="stat-n" id="statAreas">0</div><div class="stat-l">Areas</div></div>
+      <div class="stat"><div class="stat-n" id="statTAs">0</div><div class="stat-l">Audiences</div></div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a class="footer-wordmark" href="https://az-sort.github.io/HomePage/">az<em>-</em>sort</a>
+    <span class="footer-note">github.com/az-sort</span>
+  </div>
+</footer>
+
+<script>
+  // ── State ──────────────────────────────────────────
+  let wb = null;
+  let selectedFile = null;
+
+  // ── DOM ────────────────────────────────────────────
+  const dropZone      = document.getElementById('dropZone');
+  const fileInput     = document.getElementById('fileInput');
+  const fileList      = document.getElementById('fileList');
+  const sheetsDetected = document.getElementById('sheetsDetected');
+  const sheetsList    = document.getElementById('sheetsList');
+  const studyInput    = document.getElementById('studyInput');
+  const runBtn        = document.getElementById('runBtn');
+  const dlBtn         = document.getElementById('downloadBtn');
+  const progWrap      = document.getElementById('progWrap');
+  const progFill      = document.getElementById('progFill');
+  const progLabel     = document.getElementById('progLabel');
+  const statusWrap    = document.getElementById('statusWrap');
+  const statusMsg     = document.getElementById('statusMsg');
+  const outStats      = document.getElementById('outStats');
+
+  // Platform rename map
+  const PLATFORM_RENAME = { 'X(Twitter)': 'Twitter' };
+
+  // Area rename map
+  const AREA_RENAME = { 'All Respondents': 'National' };
+
+  // Columns to exclude from TA list
+  const EXCLUDE_TAS = new Set(['Totals']);
+
+  // Footer rows to skip
+  const SKIP_PREFIXES = ['Source:', 'Weighted by:', 'The Nielsen Company'];
+
+  // ── Nav scroll ─────────────────────────────────────
+  const mainNav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    mainNav.classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+
+  // ── Parallax ───────────────────────────────────────
+  const heroGlow  = document.getElementById('heroGlow');
+  const heroStrip = document.getElementById('heroStrip');
+  heroStrip.addEventListener('mousemove', e => {
+    const rect = heroStrip.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) / rect.width;
+    const cy = (e.clientY - rect.top)  / rect.height;
+    heroGlow.style.transform = `translate(${(cx - 0.5) * -36}px, ${(cy - 0.5) * -24}px)`;
+  });
+  heroStrip.addEventListener('mouseleave', () => { heroGlow.style.transform = 'translate(0,0)'; });
+
+  // ── Helpers ────────────────────────────────────────
+  function setStatus(msg, type = '') {
+    statusWrap.className = 'status-wrap visible';
+    statusMsg.className  = 'status-msg' + (type ? ' ' + type : '');
+    statusMsg.textContent = msg;
+  }
+
+  function setProgress(pct, label = '') {
+    progWrap.className = 'prog-wrap visible';
+    progFill.style.width = pct + '%';
+    if (label) progLabel.textContent = label;
+  }
+
+  function updateRunBtn() {
+    runBtn.disabled = !wb || !studyInput.value.trim();
+  }
+
+  studyInput.addEventListener('input', updateRunBtn);
+
+  // ── Drop / click ───────────────────────────────────
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); loadFile(e.dataTransfer.files[0]); });
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => loadFile(fileInput.files[0]));
+
+  function loadFile(file) {
+    if (!file) return;
+    if (!file.name.match(/\.xlsx?$/i)) { setStatus('Please upload an .xlsx or .xls file.', 'err'); return; }
+
+    selectedFile = file;
+    wb = null;
+    outStats.className = 'out-stats';
+    dlBtn.className = 'btn-dl';
+    statusWrap.className = 'status-wrap';
+
+    setProgress(15, 'Reading...');
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+
+        // Show file chip
+        fileList.innerHTML = '';
+        const chip = document.createElement('div');
+        chip.className = 'file-chip';
+        chip.innerHTML = `<span class="file-chip-name">${file.name}</span><button class="file-chip-remove" id="removeFile">×</button>`;
+        fileList.appendChild(chip);
+        fileList.className = 'file-list visible';
+
+        document.getElementById('removeFile').addEventListener('click', () => {
+          wb = null; selectedFile = null;
+          fileList.innerHTML = ''; fileList.className = 'file-list';
+          sheetsDetected.className = 'sheets-detected';
+          dropZone.querySelector('.drop-title').textContent = 'Drop your CMV export here';
+          dropZone.querySelector('.drop-hint').textContent = '.xlsx or .xls — click to browse';
+          progWrap.className = 'prog-wrap';
+          statusWrap.className = 'status-wrap';
+          outStats.className = 'out-stats';
+          dlBtn.className = 'btn-dl';
+          updateRunBtn();
+        });
+
+        // Show detected sheets
+        sheetsList.innerHTML = '';
+        wb.SheetNames.forEach(name => {
+          const pill = document.createElement('span');
+          pill.className = 'sheet-pill';
+          pill.textContent = AREA_RENAME[name] || name;
+          sheetsList.appendChild(pill);
+        });
+        sheetsDetected.className = 'sheets-detected visible';
+
+        dropZone.querySelector('.drop-title').textContent = 'File loaded';
+        dropZone.querySelector('.drop-hint').textContent = 'click to replace';
+
+        setProgress(100, `${wb.SheetNames.length} sheet(s) found`);
+        setStatus(`"${file.name}" loaded — ${wb.SheetNames.length} area(s) detected.`);
+        updateRunBtn();
+      } catch (err) {
+        setStatus('Could not read file. Make sure it is a valid CMV export.', 'err');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ── Parse one sheet ────────────────────────────────
+  function parseSheet(ws, areaName, study) {
+    const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+    if (raw.length < 5) return [];
+
+    // Row 1: TA headers (col 1+)
+    // Row 2: "Vert%" labels — skip
+    // Row 3: "Totals" baseline row — skip
+    // Row 4+: platform data rows
+
+    const taRow = raw[1] || [];
+    const rows  = [];
+
+    // Build TA list (skip col 0 which is blank, skip "Totals")
+    const tas = [];
+    for (let c = 1; c < taRow.length; c++) {
+      const ta = taRow[c];
+      if (ta != null && String(ta).trim() && !EXCLUDE_TAS.has(String(ta).trim())) {
+        tas.push({ name: String(ta).trim(), colIndex: c });
+      }
+    }
+
+    // Data rows start at row 4 (index 3 is "Totals", skip it)
+    for (let i = 4; i < raw.length; i++) {
+      const row = raw[i];
+      if (!row || row[0] == null || !String(row[0]).trim()) continue;
+      const platform = String(row[0]).trim();
+
+      // Skip footer rows
+      if (SKIP_PREFIXES.some(p => platform.startsWith(p))) break;
+      // Skip pure numeric or date-like rows
+      if (!isNaN(Number(platform))) continue;
+
+      // Apply platform rename
+      const platformOut = PLATFORM_RENAME[platform] || platform;
+
+      for (const { name: ta, colIndex } of tas) {
+        const rawVal = row[colIndex];
+        let val = '';
+        if (rawVal != null && rawVal !== '' && !isNaN(Number(rawVal))) {
+          val = Number(rawVal) / 100;
+        }
+        rows.push({ Study: study, TA: ta, Area: areaName, Platform: platformOut, Data: val });
+      }
+    }
+
+    return rows;
+  }
+
+  // ── Run ────────────────────────────────────────────
+  runBtn.addEventListener('click', async () => {
+    const study = studyInput.value.trim();
+    if (!study || !wb) return;
+
+    setProgress(10, 'Processing...');
+    outStats.className = 'out-stats';
+    dlBtn.className = 'btn-dl';
+    statusWrap.className = 'status-wrap';
+    await tick();
+
+    try {
+      const allRows = [];
+      const areaSet = new Set();
+      const taSet   = new Set();
+      const step = 80 / wb.SheetNames.length;
+      let prog = 10;
+
+      for (const sheetName of wb.SheetNames) {
+        const ws = wb.Sheets[sheetName];
+        const areaName = AREA_RENAME[sheetName] || sheetName;
+        const rows = parseSheet(ws, areaName, study);
+        rows.forEach(r => { areaSet.add(r.Area); taSet.add(r.TA); });
+        allRows.push(...rows);
+        prog += step;
+        setProgress(Math.round(prog), `Processing: ${areaName}`);
+        await tick();
+      }
+
+      setProgress(95, 'Building output...');
+      await tick();
+
+      // Build output workbook
+      const headers = ['Study', 'TA', 'Area', 'Platform', 'Data'];
+      const wsData = [headers, ...allRows.map(r => headers.map(h => r[h]))];
+      const outWs = XLSX.utils.aoa_to_sheet(wsData);
+      outWs['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 22 }, { wch: 12 }];
+
+      const outWb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(outWb, outWs, 'Media');
+
+      const blob = new Blob([XLSX.write(outWb, { bookType: 'xlsx', type: 'array' })], { type: 'application/octet-stream' });
+      dlBtn.href = URL.createObjectURL(blob);
+      dlBtn.download = `Media_Penetration_${study.replace(/\s+/g, '_')}.xlsx`;
+      dlBtn.className = 'btn-dl visible';
+
+      document.getElementById('statRows').textContent  = allRows.length.toLocaleString();
+      document.getElementById('statAreas').textContent = areaSet.size;
+      document.getElementById('statTAs').textContent   = taSet.size;
+      outStats.className = 'out-stats visible';
+
+      setProgress(100, 'Done');
+      setStatus(`${allRows.length.toLocaleString()} rows across ${areaSet.size} area(s). Ready to download.`, 'ok');
+    } catch (err) {
+      setStatus('Error: ' + err.message, 'err');
+    }
+  });
+
+  function tick() { return new Promise(r => setTimeout(r, 15)); }
+</script>
+</body>
+</html>
